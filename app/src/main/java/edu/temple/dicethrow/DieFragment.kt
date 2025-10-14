@@ -11,13 +11,25 @@ import kotlin.random.Random
 class DieFragment : Fragment() {
 
     val DIESIDE = "sidenumber"
+    val ROLLEDNUM = "rollednumber"
 
     lateinit var dieTextView: TextView
 
     var dieSides: Int = 6
 
+    var myRoll = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // previously existing Bundle state (savedInstanceState)
+        savedInstanceState?.let {
+            it.getInt(ROLLEDNUM).run {
+                myRoll = this
+            }
+        }
+
+        // start-up state
         arguments?.let {
             it.getInt(DIESIDE).run {
                 dieSides = this
@@ -37,14 +49,26 @@ class DieFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        throwDie()
-        view.setOnClickListener{
-            throwDie()
-        }
+
+        if (myRoll == 0)
+            rollDie()
+        else
+            updateView(myRoll)
+
     }
 
-    fun throwDie() {
-        dieTextView.text = (Random.nextInt(dieSides) + 1).toString()
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(ROLLEDNUM, myRoll)
+    }
+
+    fun rollDie() {
+        myRoll = (Random.nextInt(dieSides) + 1)
+        updateView(myRoll)
+    }
+
+    private fun updateView(value: Int) {
+        dieTextView.text = value.toString()
     }
 
     // factory method: creates a Bundle that contains an Int -> set as the "arguments" property of DieFragment
