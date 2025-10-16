@@ -3,23 +3,25 @@ package edu.temple.dicethrow
 import android.os.Bundle
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 
 class MainActivity : AppCompatActivity() {
+
+    // get ViewModel using a provider --> get function is delegated to code in "lazy instantiation"
+    private val dieViewModel : DieViewModel by lazy {
+        ViewModelProvider(this)[DieViewModel::class.java]
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // handles fragment AS state
-        if (savedInstanceState == null) {
-            supportFragmentManager
-                .beginTransaction()
-                .add(R.id.fragmentContainerView, DieFragment.newInstance(20))
-                .commit()
-        }
+        // set die number size directly in Activity, rather than in a fragment
+        dieViewModel.setSides(20)
 
         findViewById<Button>(R.id.rollDiceButton).setOnClickListener {
-            (supportFragmentManager.findFragmentById(R.id.fragmentContainerView)
-                    as DieFragment).rollDie()
+            dieViewModel.rollDie()
         }
     }
 }
